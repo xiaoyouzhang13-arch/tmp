@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>我的博客文章</h1>
+        <a href="{% url 'create_post' %}" class="btn">创建博客</a>
+    </div>
+    
+    <div style="margin-bottom: 30px; display: flex; gap: 20px; flex-wrap: wrap;">
+        <a href="{% url 'post_list' %}" class="btn btn-secondary">全部文章</a>
+        <a href="{% url 'my_posts' %}" class="btn btn-secondary">我的文章</a>
+        <a href="{% url 'category_list' %}" class="btn btn-secondary">按分类</a>
+        <a href="{% url 'tag_list' %}" class="btn btn-secondary">按标签</a>
+    </div>
+    
+    {% if posts %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
+            {% for post in posts %}
+                <div class="card" style="transition: all 0.3s ease;">
+                    {% if post.featured_image %}
+                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px 8px 0 0;">
+                    {% else %}
+                        <div style="width: 100%; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px 8px 0 0; margin-bottom: 0; display: flex; align-items: center; justify-content: center; color: white;">
+                            <p style="font-size: 18px; font-weight: 500;">无图片</p>
+                        </div>
+                    {% endif %}
+                    <div style="padding: 20px;">
+                        {% if post.category %}
+                            <span style="display: inline-block; background-color: #667eea; color: white; padding: 3px 10px; border-radius: 12px; font-size: 12px; margin-bottom: 10px;">
+                                <a href="{% url 'category_detail' post.category.slug %}" style="color: white; text-decoration: none;">{{ post.category.name }}</a>
+                            </span>
+                        {% endif %}
+                        <h2 style="margin-bottom: 10px;"><a href="{% url 'post_detail' post.slug %}" style="text-decoration: none; color: #333; transition: color 0.3s ease;">{{ post.title }}</a></h2>
+                        <p style="color: #666; font-size: 14px; margin-bottom: 10px;">作者: {{ post.author.username }} | 发布时间: {{ post.publish_date|date:"Y-m-d" }}</p>
+                        <p style="margin-bottom: 15px; color: #555;">{{ post.excerpt|default:post.content|truncatewords:30 }}</p>
+                        {% if post.tags.all %}
+                            <div style="margin-bottom: 15px;">
+                                {% for tag in post.tags.all %}
+                                    <span style="display: inline-block; background-color: #f0f0f0; color: #666; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-right: 5px; margin-bottom: 5px;">
+                                        <a href="{% url 'tag_detail' tag.slug %}" style="color: #666; text-decoration: none;">{{ tag.name }}</a>
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div style="display: flex; gap: 10px;">
+                            <a href="{% url 'post_detail' post.slug %}" class="btn" style="flex: 1; text-align: center;">阅读更多</a>
+                            <a href="{% url 'update_post' post.slug %}" class="btn btn-secondary" style="flex: 1; text-align: center;">编辑</a>
+                            <a href="{% url 'delete_post' post.slug %}" class="btn btn-secondary" style="flex: 1; text-align: center;">删除</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="padding: 60px; text-align: center;">
+            <h3 style="margin-bottom: 20px;">暂无博客文章</h3>
+            <p style="margin-bottom: 30px; color: #666;">您还没有发布任何文章，成为第一个发布博客的人吧！</p>
+            <a href="{% url 'create_post' %}" class="btn">创建第一篇博客</a>
+        </div>
+    {% endif %}
+{% endblock %}
